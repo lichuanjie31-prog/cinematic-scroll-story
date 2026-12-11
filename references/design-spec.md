@@ -53,6 +53,10 @@ Do not add intermediate sizes.
 
 - `cells` — a diagonal band of irregular cells sweeps upward, refracting what is
   behind it, with accent-lit edges. The new scene is revealed below the band. Signature move.
+- `sand` — the camera flies into a dust storm; a dune crest rushes past the lens (deserts, wind).
+- `rise` — the camera cranes upward into the next scene (ground to sky).
+- `dive` — the camera punches through the middle of the frame (entering a cave, a door, a screen).
+- Optional theme field `motion` (default 1) scales how far image layers push in while a chapter holds.
 - `occlude` — foreground silhouettes pass close to the camera and hide the swap.
 - `fade` — dip through darkness. Use before a quiet, text-heavy chapter.
 
@@ -73,7 +77,7 @@ window.THEME = {
     body: 'One short paragraph.',  // \n forces breaks
     layout: 'hero',                // hero | left | center | right | stack
     hud: '10:23',                  // 'HH:MM' for time, a number otherwise
-    transition: 'cells',           // how this chapter leaves: cells | occlude | fade
+    transition: 'cells',           // how this chapter leaves: cells | occlude | fade | sand | rise | dive
     scene: { kind: 'landscape', colors: ['#sky', '#horizon', '#ground'] },
     layers: ['bg.webp', 'mid.webp', 'near.webp'],  // optional, replaces the scene; 1–3 planes, far to near
                                    // images or video; cutouts need alpha. `media: 'a.jpg'` = one layer

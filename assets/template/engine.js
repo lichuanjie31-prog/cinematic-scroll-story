@@ -85,7 +85,7 @@
     'precision mediump float;',
     '#endif',
     'uniform vec2 uRes,uMouse,uSizeA,uSizeB;',
-    'uniform float uTime,uMix,uType,uLocal,uKindA,uKindB,uHasA,uHasB;',
+    'uniform float uPush,uTime,uMix,uType,uLocal,uKindA,uKindB,uHasA,uHasB;',
     'uniform vec3 uA0,uA1,uA2,uB0,uB1,uB2,uAccent;',
     'uniform sampler2D uA0t,uA1t,uA2t,uB0t,uB1t,uB2t;',
     'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
@@ -149,7 +149,7 @@
 
     // one chapter background: up to three image/video planes moving at different depths, or procedural.
     // keep planeScale() in sync with the JS function of the same name.
-    'float planeScale(float d,float local){return max(1.02,1.06+d*.02+local*.18*d);}',
+    'float planeScale(float d,float local){return max(1.02,1.06+d*.02+local*.18*uPush*d);}',
     'vec2 planeUv(vec2 uv,vec2 size,float d,float local){float r=(uRes.x/uRes.y)/(size.x/size.y);',
     ' return (uv-.5)*vec2(min(r,1.),min(1./r,1.))/planeScale(d,local)+.5+uMouse*.02*d;}',
     'vec3 over(vec3 c,vec4 t){return c*(1.-t.a)+t.rgb;}',  // premultiplied alpha
@@ -162,36 +162,74 @@
     '  c=over(c,texture2D(uB1t,planeUv(uv,uSizeB,.6,l)));return over(c,texture2D(uB2t,planeUv(uv,uSizeB,1.,l)));}',
     ' return scene(uKindB,(uv-.5)*vec2(uRes.x/uRes.y,1.)*z+uMouse*.008,uB0,uB1,uB2,uTime);}',
 
+    // Each transition only decides where to sample and how to blend. layerA / layerB are called
+    // exactly once, because every extra call site is inlined and makes shader compile much slower.
     'void main(){',
-    ' vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;vec3 c;',
+    ' vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;vec2 m=uv-.5;vec2 q=vec2(uv.x*asp,uv.y);',
     ' float zA=1.-.14*uLocal;float zB=1.+.14*(1.-uMix);',
-    ' if(uMix<=0.){c=layerA(uv,zA);}',
+    ' float k=sin(uMix*3.14159);float e=uMix*uMix*(3.-2.*uMix);',
+    ' vec2 ua=uv,ub=uv;float w=step(.5,uMix);',
+    ' vec2 g=uv*vec2(asp,1.)*11.;float edge=1.,band=0.,d=0.;vec2 id=floor(g);',
+    ' if(uMix<=0.){w=0.;}',
     ' else if(uType<.5){',         // cells: a diagonal Voronoi lattice sweeps upward
     '  float front=mix(-.55,1.65,uMix);',
-    '  float d=uv.y+(uv.x-.5)*.35+(noise(uv*5.)-.5)*.08-front;',
-    '  vec2 g=uv*vec2(asp,1.)*11.;vec2 i=floor(g),f=fract(g);float m1=8.,m2=8.;vec2 id=i;',
+    '  d=uv.y+(uv.x-.5)*.35+(noise(uv*5.)-.5)*.08-front;',
+    '  vec2 i=floor(g),f=fract(g);float m1=8.,m2=8.;',
     '  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y));',
     '   vec2 r=o+.15+.7*hash2(i+o)-f;float dd=dot(r,r);',
     '   if(dd<m1){m2=m1;m1=dd;id=i+o;}else if(dd<m2)m2=dd;}',
-    '  float edge=sqrt(m2)-sqrt(m1);',
-    '  float band=smoothstep(.22,.08,abs(d));',
-    '  vec2 off=(hash2(id)-.5)*.06*band;',
-    '  c=d<0.?layerB(uv+off,zB):layerA(uv+off,zA);',
-    '  float w=band*(1.-smoothstep(.07,.13,edge));',
-    '  c=mix(c,c*.18,w);',
+    '  edge=sqrt(m2)-sqrt(m1);band=smoothstep(.22,.08,abs(d));',
+    '  ua=ub=uv+(hash2(id)-.5)*.06*band;w=step(d,0.);',
+    ' } else if(uType<1.5){w=smoothstep(.4,.6,uMix);',       // occlude
+    ' } else if(uType<2.5){',                                // fade
+    ' } else if(uType<3.5){',      // sand: fly forward into a storm
+    '  vec2 sh=vec2(noise(uv*4.+uMix*9.)-.5,noise(uv*5.-uMix*7.)-.5)*.06*k;',
+    '  ua=m/(1.+uMix*uMix*2.4)+.5+sh;ub=m/(1.+(1.-uMix)*(1.-uMix)*1.4)+.5+sh;',
+    ' } else if(uType<4.5){',      // rise: the camera cranes upward
+    '  float y=uv.y+e;float j=(noise(vec2(uv.x*asp*160.,uMix*9.))-.5)*.012*k;',
+    '  ua=vec2(uv.x,y+j);ub=vec2(uv.x,y-1.+j);w=step(1.,y);',
+    ' } else {',                   // dive: punch through the middle of the frame
+    '  float j=1.+(noise(vec2(atan(m.y,m.x)*38.,uMix*5.))-.5)*.04*k;',
+    '  ua=m*j/(1.+e*3.2)+.5;ub=m*j/(1.+(1.-e)*.9)+.5;',
+    '  w=smoothstep(-.12,.12,e*1.35-.12-length(m*vec2(asp,1.)));',
+    ' }',
+    ' vec3 c=vec3(0.);',
+    ' vec3 ca=layerA(ua,zA);vec3 cb=uMix>0.?layerB(ub,zB):ca;',
+    ' c=mix(ca,cb,w);',
+    ' if(uMix<=0.){}',
+    ' else if(uType<.5){',
+    '  float lit=band*(1.-smoothstep(.07,.13,edge));',
+    '  c=mix(c,c*.18,lit);',
     '  c+=uAccent*band*smoothstep(.06,.0,abs(edge-.13))*(.35+.65*hash(id));',
     '  c+=uAccent*band*step(.8,hash(id+7.))*step(.3,edge)*.35;',
-    ' } else if(uType<1.5){',      // occlude: leaves pass close to the camera, the scene swaps behind them
-    '  float cover=sin(uMix*3.14159);',
-    '  vec2 q=(uv-.5)*vec2(asp,1.)/(1.+uMix*.5);',   // drift toward the lens
-    '  float grow=cover*mix(.5,1.15,smoothstep(.05,.75,length(uv-.5)));',  // thickest at the frame edges
-    '  float m=max(leaves(q*10.+vec2(uMix*5.,0.),grow),leaves(q*6.5+vec2(uMix*8.,7.3),grow*1.05));',
-    '  float k=smoothstep(.4,.6,uMix);',
-    '  c=k<=0.?layerA(uv,zA):k>=1.?layerB(uv,zB):mix(layerA(uv,zA),layerB(uv,zB),k);',
-    '  c*=1.-cover*.35;',
-    '  c=mix(c,vec3(.012,.018,.012)+uAccent*.012,m);',
-    ' } else {',                   // fade: dip through darkness
-    '  c=uMix<.5?layerA(uv,zA)*(1.-smoothstep(0.,.5,uMix)):layerB(uv,zB)*smoothstep(.5,1.,uMix);',
+    ' } else if(uType<1.5){',      // leaves pass close to the camera, the scene swaps behind them
+    '  vec2 p=(uv-.5)*vec2(asp,1.)/(1.+uMix*.5);',   // drift toward the lens
+    '  float grow=k*mix(.5,1.15,smoothstep(.05,.75,length(m)));',  // thickest at the frame edges
+    '  float lv=max(leaves(p*10.+vec2(uMix*5.,0.),grow),leaves(p*6.5+vec2(uMix*8.,7.3),grow*1.05));',
+    '  c*=1.-k*.35;',
+    '  c=mix(c,vec3(.012,.018,.012)+uAccent*.012,lv);',
+    ' } else if(uType<2.5){',      // dip through darkness
+    '  c*=uMix<.5?1.-smoothstep(0.,.5,uMix):smoothstep(.5,1.,uMix);',
+    ' } else if(uType<3.5){',      // dust, flying grains and a dune crest rushing past the lens
+    '  float gust=fbm(vec2(q.x*1.1-uMix*13.+q.y*1.2,q.y*7.5-q.x*1.6));',
+    '  float fine=noise(vec2(q.x*4.-uMix*52.+q.y*6.,q.y*70.-q.x*14.));',
+    '  float dust=clamp(k*k*(.35+1.7*gust)+k*(fine-.5)*.8,0.,1.);',
+    '  vec3 tone=mix(vec3(.19,.11,.05),vec3(.86,.62,.33),clamp(gust*1.5-.25+(fine-.5)*.7,0.,1.));',
+    '  c=mix(c,tone,dust);',
+    '  float streak=step(.985,noise(vec2(q.x*14.-uMix*190.+q.y*30.,q.y*240.))*.5+noise(vec2(q.x*3.-uMix*40.,q.y*90.))*.52);',
+    '  c+=vec3(1.,.82,.52)*streak*k;',
+    '  float ridge=mix(-.45,1.5,uMix)+(noise(vec2(q.x*2.+uMix*2.,3.))-.5)*.3-.55;',
+    '  float crest=smoothstep(.02,-.02,uv.y-ridge)*smoothstep(ridge-.55,ridge-.2,uv.y);',
+    '  c=mix(c,vec3(.09,.05,.02)+tone*.12,crest*k);',
+    ' } else if(uType<4.5){',      // a band of high cloud hides the seam
+    '  float seam=smoothstep(.26,0.,abs(uv.y+e-1.+(noise(vec2(q.x*3.,e*4.))-.5)*.22));',
+    '  c=mix(c,vec3(.05,.045,.08)+uAccent*.14*noise(q*vec2(4.,9.)),seam*k);',
+    '  c+=uAccent*step(.975,noise(vec2(q.x*90.,q.y*3.+uMix*22.)))*k*.8;',
+    ' } else {',                   // rim of light and speed lines around the opening
+    '  float r=length(m*vec2(asp,1.));',
+    '  c+=uAccent*smoothstep(.09,0.,abs(e*1.35-.12-r))*k*.45;',
+    '  c+=uAccent*step(.8,noise(vec2(atan(m.y,m.x)*55.,r*3.-uMix*18.)))*smoothstep(.2,.9,r)*k*.3;',
+    '  c*=1.-.35*k*smoothstep(.35,1.,r);',
     ' }',
     ' c+=(hash(gl_FragCoord.xy+fract(uTime))-.5)*.045;',  // film grain
     ' gl_FragColor=vec4(c,1.);}'
@@ -215,10 +253,11 @@
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ['uRes', 'uMouse', 'uTime', 'uMix', 'uType', 'uLocal', 'uAccent', 'uKindA', 'uKindB', 'uHasA', 'uHasB',
+  ['uPush', 'uRes', 'uMouse', 'uTime', 'uMix', 'uType', 'uLocal', 'uAccent', 'uKindA', 'uKindB', 'uHasA', 'uHasB',
     'uSizeA', 'uSizeB', 'uA0', 'uA1', 'uA2', 'uB0', 'uB1', 'uB2'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
   ['uA0t', 'uA1t', 'uA2t', 'uB0t', 'uB1t', 'uB2t'].forEach(function (n, unit) { gl.uniform1i(gl.getUniformLocation(prog, n), unit); });
   gl.uniform3fv(U.uAccent, rgb(T.accent || '#b3fd5e'));
+  gl.uniform1f(U.uPush, T.motion || 1);   // how far image layers push in while a chapter holds
 
   /* ---------- Layers: images or video (needs an http server; file:// blocks textures) ---------- */
   function makeTexture() {
@@ -288,7 +327,7 @@
   }
 
   // keep in sync with planeScale() in the shader
-  function planeScale(d, local) { return Math.max(1.02, 1.06 + d * 0.02 + local * 0.18 * d); }
+  function planeScale(d, local) { return Math.max(1.02, 1.06 + d * 0.02 + local * 0.18 * (T.motion || 1) * d); }
   function placeFront(s, visible, local) {
     if (!s.front) return;
     s.front.style.visibility = visible ? 'visible' : 'hidden';
@@ -387,7 +426,7 @@
   }
 
   /* ---------- Frame ---------- */
-  var TYPES = { cells: 0, occlude: 1, fade: 2 };
+  var TYPES = { cells: 0, occlude: 1, fade: 2, sand: 3, rise: 4, dive: 5 };
   function resize() {
     var dpr = Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(innerWidth * dpr);

@@ -171,7 +171,7 @@ window.THEME = {
       body: '一小段话。',
       layout: 'hero',                // hero | left | center | right | stack
       hud: '06:30',
-      transition: 'cells',           // cells 蜂巢 | occlude 遮挡 | fade 淡出
+      transition: 'cells',           // cells 蜂巢 | occlude 遮挡 | fade 淡出 | sand 沙暴 | rise 升空 | dive 穿越
       scene: { kind: 'landscape', colors: ['#2b2c3c', '#c98f55', '#3a1d0a'] }
     }
     // 在这里再加 3–5 章

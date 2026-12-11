@@ -170,7 +170,7 @@ window.THEME = {
       body: 'One short paragraph.',
       layout: 'hero',                // hero | left | center | right | stack
       hud: '06:30',
-      transition: 'cells',           // cells | occlude | fade
+      transition: 'cells',           // cells | occlude | fade | sand | rise | dive
       scene: { kind: 'landscape', colors: ['#2b2c3c', '#c98f55', '#3a1d0a'] }
     }
     // add 3 to 5 more chapters here

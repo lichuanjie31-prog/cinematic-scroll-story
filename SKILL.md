@@ -57,7 +57,8 @@ logic is the main way this style goes wrong.
   transition edges. Everything else is off-white or the scene itself.
 - Scenes are muted and low-saturation so the accent stays the brightest thing.
 - Alternate `layout` between neighbours (`left` / `center` / `right` / `stack`).
-- Mix transitions: mostly `cells`, with one `occlude` and one `fade`.
+- Mix transitions: mostly `cells`, with one `occlude` and one `fade`. When the journey is a
+  physical movement, use `sand` (storm), `rise` (upward) or `dive` (into) where they fit it.
 - No cards, rounded boxes, drop-shadow panels, gradient text or nav menus.
 - Leave at least half of each screen free of text.
 

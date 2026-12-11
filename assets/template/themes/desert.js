@@ -10,11 +10,12 @@ window.THEME = {
   cta: { label: 'Enter', href: '#' },
   hint: 'Scroll to cross the day',
   hud: { format: 'time' },
+  motion: 2.2,
   chapters: [
     {
       title: ['The Sand', 'Remembers'],
       body: 'Duneglass keeps\nthe memory of the\nold desert roads',
-      layout: 'hero', hud: '06:40', transition: 'cells',
+      layout: 'hero', hud: '06:40', transition: 'sand',
       layers: ['img/desert/dawn.webm'], scrub: true, poster: 'img/desert/dawn.webp',
       scene: { kind: 'landscape', colors: ['#2b2c3c', '#c98f55', '#3a1d0a'] }
     },
@@ -28,28 +29,28 @@ window.THEME = {
     {
       title: ['Walls Of', 'Silence'],
       body: 'Cliffs were carved into rooms, then left to the wind. Each season takes a little more. A careful record made now is what the next century can read.',
-      layout: 'right', hud: '18:20', transition: 'fade',
+      layout: 'right', hud: '18:20', transition: 'dive',
       layers: ['img/desert/s3-scene.webp', 'img/desert/s3-near.webp'],
       scene: { kind: 'columns', colors: ['#4a423b', '#8d7d6c', '#0f0b08'] }
     },
     {
       title: ['One Ray', 'Of Colour'],
       body: 'Inside the dark, pigment survives where light rarely reaches. We photograph by the smallest dose of light, so looking does not become another kind of loss.',
-      layout: 'left', hud: '21:10', transition: 'cells',
+      layout: 'left', hud: '21:10', transition: 'rise',
       layers: ['img/desert/s4-scene.webp', 'img/desert/s4-near.webp'],
       scene: { kind: 'void', colors: ['#080503', '#3a2411', '#1d3a34'] }
     },
     {
       title: ['Under', 'Turning', 'Skies'],
       body: 'Caravans steered by the same stars that circle tonight. Their bearings are the oldest map we hold, and it still agrees with the ground.',
-      layout: 'left', hud: '00:30', transition: 'cells',
+      layout: 'left', hud: '00:30', transition: 'dive',
       layers: ['img/desert/night.webm'], scrub: true, poster: 'img/desert/night.webp',
       scene: { kind: 'night', colors: ['#050817', '#1b2547', '#05070d'] }
     },
     {
       title: ['Memory', 'Renewed'],
       body: 'Surveys, images and field notes join into one terrain you can walk through. Open to scholars, schools and the families who still live along the road.',
-      layout: 'stack', hud: '05:10', transition: 'cells',
+      layout: 'stack', hud: '05:10', transition: 'sand',
       layers: ['img/desert/grid.webm'], scrub: true, poster: 'img/desert/grid.webp',
       scene: { kind: 'grid', colors: ['#c8935a', '#6a5a8c', '#0a0814'] }
     }
