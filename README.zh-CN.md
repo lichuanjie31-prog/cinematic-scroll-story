@@ -8,6 +8,8 @@
 
 一个 **AI Skill** 加一套开箱即用的网页模板，用来做**电影感的滚动叙事网站**：每滚动一次，镜头推进到下一个场景，超大标题在画面上拼合出现，角落的读数（时间、深度、海拔、年份）跟着变化。主题任选，AI 助手负责写内容，特效由模板完成。
 
+> **想省事？** 直接告诉你的 AI 助手：`根据 https://github.com/lichuanjie31-prog/cinematic-scroll-story/tree/main 安装这个 skill`
+
 ![大漠主题首屏：日出时驼队穿过沙丘](docs/desert.jpg)
 
 <table>
@@ -65,6 +67,18 @@ macOS 或 Linux 把 `python` 换成 `python3`。终端不要关，用浏览器�
 ## 装进你的 AI 助手
 
 *Skill* 就是一个说明文件夹，AI 编程助手动手前会先读它。装好后，直接开口要网站就行。
+
+### 最省事：让 AI 自己装
+
+把下面这句话发给 Codex、Claude Code、DeepSeek 或你在用的其他模型：
+
+```text
+根据 https://github.com/lichuanjie31-prog/cinematic-scroll-story/tree/main 安装这个 skill
+```
+
+前提是这个助手能在你电脑上运行命令、写文件（Claude Code、Codex、Cursor 这类工具，里面接 DeepSeek 或其他模型都可以）。纯网页聊天窗口装不了任何东西，请看下面「只能聊天的模型」的用法。
+
+### 或者自己动手装
 
 装了 [Node.js](https://nodejs.org/) 的话，一行搞定：
 

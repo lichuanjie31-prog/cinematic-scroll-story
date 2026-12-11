@@ -8,6 +8,8 @@
 
 An **Agent Skill** plus a ready-to-run web template for **cinematic scroll-storytelling sites**: each scroll moves the camera into the next scene, a huge title assembles on screen, and a readout in the corner (time, depth, altitude, year) follows along. Pick any topic. Your AI assistant writes the content; the template does the effects.
 
+> **In a hurry?** Tell your AI assistant: `Install this skill: https://github.com/lichuanjie31-prog/cinematic-scroll-story/tree/main`
+
 ![Desert theme hero: a camel caravan crossing dunes at sunrise](docs/desert.jpg)
 
 <table>
@@ -66,7 +68,19 @@ Press `Ctrl + C` in the terminal to stop the server.
 
 A *skill* is a folder of instructions that an AI coding assistant reads before it works. Install this one and you can simply ask for a site.
 
-The quickest way, if you have [Node.js](https://nodejs.org/):
+### The easiest way: let your AI do it
+
+Copy this sentence to Codex, Claude Code, DeepSeek or whatever model you use:
+
+```text
+Install this skill: https://github.com/lichuanjie31-prog/cinematic-scroll-story/tree/main
+```
+
+This works when the assistant can run commands and write files on your computer (Claude Code, Codex, Cursor and similar tools, including ones running DeepSeek or other models). A plain chat window cannot install anything; use the *chat-only model* steps below.
+
+### Or install it yourself
+
+With one command, if you have [Node.js](https://nodejs.org/):
 
 ```bash
 npx skills add https://github.com/lichuanjie31-prog/cinematic-scroll-story
