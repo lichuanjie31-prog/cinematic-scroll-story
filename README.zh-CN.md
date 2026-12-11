@@ -10,7 +10,9 @@
 
 > **想省事？** 直接告诉你的 AI 助手：`根据 https://github.com/lichuanjie31-prog/cinematic-scroll-story/tree/main 安装这个 skill`
 
-![大漠主题首屏：日出时驼队穿过沙丘](docs/desert.jpg)
+**▶ 在线演示，点开即看：** [大漠](https://lichuanjie31-prog.github.io/cinematic-scroll-story/?theme=desert) · [森林](https://lichuanjie31-prog.github.io/cinematic-scroll-story/?theme=forest) · [深海](https://lichuanjie31-prog.github.io/cinematic-scroll-story/) · [茶山](https://lichuanjie31-prog.github.io/cinematic-scroll-story/?theme=tea)
+
+![滚动浏览大漠主题](docs/demo.webp)
 
 <table>
   <tr>

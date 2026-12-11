@@ -10,7 +10,9 @@ An **Agent Skill** plus a ready-to-run web template for **cinematic scroll-story
 
 > **In a hurry?** Tell your AI assistant: `Install this skill: https://github.com/lichuanjie31-prog/cinematic-scroll-story/tree/main`
 
-![Desert theme hero: a camel caravan crossing dunes at sunrise](docs/desert.jpg)
+**▶ Live demo, nothing to install:** [Desert](https://lichuanjie31-prog.github.io/cinematic-scroll-story/?theme=desert) · [Forest](https://lichuanjie31-prog.github.io/cinematic-scroll-story/?theme=forest) · [Deep sea](https://lichuanjie31-prog.github.io/cinematic-scroll-story/) · [Tea mountain (Chinese)](https://lichuanjie31-prog.github.io/cinematic-scroll-story/?theme=tea)
+
+![Scrolling through the desert theme](docs/demo.webp)
 
 <table>
   <tr>
